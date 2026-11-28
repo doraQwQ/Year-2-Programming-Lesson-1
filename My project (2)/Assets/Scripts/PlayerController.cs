@@ -5,9 +5,9 @@ using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
-    public float gravity = 3;
-    public float apexTime = 0.7f;
-    public float apexHeight = 3f;
+    public float gravity;
+    public float apexTime = 0.5f;
+    public float apexHeight = 2f;
     private float jumpVelocity;
     bool isJumping = false;
     public Rigidbody2D rigidbody;
@@ -16,8 +16,11 @@ public class PlayerController : MonoBehaviour
     public float accleration;
     public float damping = 6f;
     public float maxSpeed = 6f;
-    public float rayLength = 0.67f;
+    private float rayLength = 0.67f;
     public LayerMask groundLayer;
+    private Vector2 playerInput = Vector2.zero;
+    public float velocity;
+    public float damp = 0.2f;
     private FacingDirection PreviousFacing=FacingDirection.right;
     public enum FacingDirection
     {
@@ -28,16 +31,14 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         accleration = maxSpeed / time;
+        gravity = -2 * apexHeight / (apexTime * apexTime);
+        jumpVelocity = 2 * apexHeight / apexTime;
     }
-
-    // Update is called once per frame
     void Update()
-    {     
+    {
         //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
         //manage the actual movement of the character.
-
-        Vector2 playerInput = new Vector2();
-
+        
         if (Keyboard.current.rightArrowKey.isPressed || Keyboard.current.dKey.isPressed)
         {
             playerInput.x += 1f;
@@ -46,39 +47,45 @@ public class PlayerController : MonoBehaviour
         {
             playerInput.x -= 1f;
         }
-        if((Keyboard.current.spaceKey.isPressed || Keyboard.current.upArrowKey.isPressed)
+        if (Keyboard.current.leftArrowKey.wasReleasedThisFrame && Keyboard.current.aKey.wasReleasedThisFrame)
+        {
+            playerInput.x =0f;
+        }
+        if ((Keyboard.current.spaceKey.isPressed || Keyboard.current.upArrowKey.isPressed)
             && IsGrounded())
         {
             isJumping = true;
         }
+    }
+    // Update is called once per frame
+    void FixedUpdate()
+    {     
        
         MovementUpdate(playerInput);
     }
 
     private void MovementUpdate(Vector2 playerInput)
-    {
-        Vector2 newVelocity=rigidbody.linearVelocity;   //collision can affect linear velocity
+    {   //collision can affect linear velocity
+        Vector2 newVelocity=rigidbody.linearVelocity;   
         if (playerInput.x != 0)
         {
             rigidbody.linearDamping = 0;    //reset the damping effect
-            newVelocity += playerInput.x* Vector2.right* accleration* Time.deltaTime;
-         
+            newVelocity.x += playerInput.x * accleration * Time.fixedDeltaTime;
         }
         else
         {
             rigidbody.linearDamping = damping; //applying friction to stop
         }
 
-        gravity = -2 * apexHeight / (apexTime * apexTime);
-        jumpVelocity = 2 * apexHeight / apexTime;
-        newVelocity.y += gravity * Time.deltaTime;
-        print("Enter");
+        newVelocity.y += gravity * Time.fixedDeltaTime;
+
         if (isJumping)
         {
-            print("Enter2");
             newVelocity.y = jumpVelocity;
             isJumping = false;
         }
+        newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
+        velocity = newVelocity.magnitude;
         rigidbody.linearVelocity = newVelocity;
 
     }

@@ -1710,18 +1710,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gravity: 3
-  apexTime: 0.7
-  apexHeight: 3
+  apexTime: 0.5
+  apexHeight: 2
   rigidbody: {fileID: 1433354317}
-  speed: 7
+  speed: 0.5
   time: 1
-  accleration: 0
+  accleration: 0.5
   damping: 6
-  maxSpeed: 6
-  rayLength: 0.67
+  maxSpeed: 2
   groundLayer:
     serializedVersion: 2
     m_Bits: 16
+  damp: 0.5
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0
