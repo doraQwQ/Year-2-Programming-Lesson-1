@@ -20,7 +20,6 @@ public class PlayerController : MonoBehaviour
     public LayerMask groundLayer;
     private Vector2 playerInput = Vector2.zero;
     public float velocity;
-    public float damp = 0.2f;
     private FacingDirection PreviousFacing=FacingDirection.right;
     public enum FacingDirection
     {
@@ -49,7 +48,7 @@ public class PlayerController : MonoBehaviour
         }
         if (Keyboard.current.leftArrowKey.wasReleasedThisFrame && Keyboard.current.aKey.wasReleasedThisFrame)
         {
-            playerInput.x =0f;
+            playerInput.x = 0f;
         }
         if ((Keyboard.current.spaceKey.isPressed || Keyboard.current.upArrowKey.isPressed)
             && IsGrounded())
@@ -69,14 +68,18 @@ public class PlayerController : MonoBehaviour
         Vector2 newVelocity=rigidbody.linearVelocity;   
         if (playerInput.x != 0)
         {
-            rigidbody.linearDamping = 0;    //reset the damping effect
             newVelocity.x += playerInput.x * accleration * Time.fixedDeltaTime;
         }
         else
         {
-            rigidbody.linearDamping = damping; //applying friction to stop
+            newVelocity.x = Mathf.MoveTowards(newVelocity.x, 0f, damping *Time.fixedDeltaTime);
+            //if (newVelocity.x != 0)
+            //{
+            //    newVelocity.x -= damping * Time.fixedDeltaTime; //applying friction to stop
+            //}
+            //newVelocity.x -= damping * Time.fixedDeltaTime; //applying friction to stop
         }
-
+        velocity = newVelocity.x;
         newVelocity.y += gravity * Time.fixedDeltaTime;
 
         if (isJumping)
@@ -85,19 +88,21 @@ public class PlayerController : MonoBehaviour
             isJumping = false;
         }
         newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
-        velocity = newVelocity.magnitude;
         rigidbody.linearVelocity = newVelocity;
-
     }
 
     public bool IsWalking()
     {
-        if (Keyboard.current.rightArrowKey.isPressed|| Keyboard.current.leftArrowKey.isPressed)
+        if (Keyboard.current.rightArrowKey.isPressed|| Keyboard.current.leftArrowKey.isPressed
+            || Keyboard.current.dKey.isPressed|| Keyboard.current.aKey.isPressed)
         {
+
+            print("hhah");
             return true;
         }
         else
         {
+            print("bruhs");
             return false;
         }
      
@@ -123,11 +128,11 @@ public class PlayerController : MonoBehaviour
     public FacingDirection GetFacingDirection()
     {  
         //tried linear velocity, but fails.
-        if (Keyboard.current.rightArrowKey.isPressed)
+        if (Keyboard.current.rightArrowKey.isPressed || Keyboard.current.dKey.isPressed)
         {
             PreviousFacing = FacingDirection.right;
         }
-        if (Keyboard.current.leftArrowKey.isPressed)
+        if (Keyboard.current.leftArrowKey.isPressed || Keyboard.current.aKey.isPressed)
         {
             PreviousFacing = FacingDirection.left;
         }
