@@ -24,12 +24,22 @@ public class PlayerController : MonoBehaviour
     public float yVelocity;
     public float terminalSpeed = 7f;
     public float coyoteTime=0.5f;
+    public float decelTime = 0.5f;
+    public float dashSpeed = 1f;
+    public float dashTimer = 0.5f;
+    private float dashFacing;
     private FacingDirection PreviousFacing=FacingDirection.right;
     public enum FacingDirection
     {
         left, right
     }
 
+    public enum MoveState
+    {
+        idle, walk, jump, dash
+    }
+    private MoveState currentMoveState = MoveState.idle;
+    public bool isDashing = false;
     // Start is called before the first frame update
     void Start()
     {
@@ -64,6 +74,10 @@ public class PlayerController : MonoBehaviour
         {
             delayJump = true;
         }
+        if (Keyboard.current.rKey.isPressed)
+        {
+            isDashing = true;
+        }
     }
     // Update is called once per frame
     void FixedUpdate()
@@ -71,26 +85,30 @@ public class PlayerController : MonoBehaviour
        
         MovementUpdate(playerInput);
     }
-
-    private void MovementUpdate(Vector2 playerInput)
-    {   //collision can affect linear velocity
-        Vector2 newVelocity=rigidbody.linearVelocity;   
+    private Vector2 WalkUpdate(Vector2 playerInput, Vector2 newVelocity)
+    {
+        
         if (playerInput.x != 0)
         {
             newVelocity.x += playerInput.x * accleration * Time.fixedDeltaTime;
         }
         else
-        {
-            newVelocity.x = Mathf.MoveTowards(newVelocity.x, 0f, damping *Time.fixedDeltaTime);
-            //if (newVelocity.x != 0)
-            //{
-            //    newVelocity.x -= damping * Time.fixedDeltaTime; //applying friction to stop
-            //}
-            //newVelocity.x -= damping * Time.fixedDeltaTime; //applying friction to stop
+        {   //decelerate
+            //newVelocity.x = Mathf.MoveTowards(newVelocity.x, 0f, damping *Time.deltaTime);
+            float changeInX = Mathf.Sign(newVelocity.x) * decelTime * Time.fixedDeltaTime;
+            if (changeInX > newVelocity.x)
+            {
+                newVelocity.x = 0f;
+            }
+            else
+            {
+                newVelocity.x -= changeInX;
+            }
+            // calculate the new pos by having the current position - new position in another direciton
         }
         xVelocity = newVelocity.x;
         yVelocity = rigidbody.linearVelocity.y;
-        if(gravity * Time.fixedDeltaTime < terminalSpeed)   //terminal velocity prevent falling speed over terminal
+        if (gravity * Time.fixedDeltaTime < terminalSpeed)   //terminal velocity prevent falling speed over 
         {
             newVelocity.y += gravity * Time.fixedDeltaTime;
         }
@@ -98,7 +116,7 @@ public class PlayerController : MonoBehaviour
         {
             newVelocity.y += terminalSpeed * Time.fixedDeltaTime;
         }
-        
+
 
         if (isJumping)  //jumping 
         {
@@ -107,22 +125,55 @@ public class PlayerController : MonoBehaviour
         }
         if (delayJump)  //player reach ground within time
         {
-            if(IsGrounded() && coyoteTime > 0)  //let player jump
+            if (IsGrounded() && coyoteTime > 0)  //let player jump
             {
                 isJumping = true;
                 print(delayJump);
                 coyoteTime = 0.5f;
                 delayJump = false;
             }
-            coyoteTime -= Time.fixedDeltaTime;  
-        }else if(delayJump && !IsGrounded() &&coyoteTime<=0)    //Player did not reach ground within time
+            coyoteTime -= Time.fixedDeltaTime;
+        }
+        else if (delayJump && !IsGrounded() && coyoteTime <= 0)    //Player did not reach ground within time
         {
             coyoteTime = 0.5f;
             delayJump = false;
         }
         newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
-        //newVelocity.y = Mathf.Clamp(newVelocity.y,)
-        rigidbody.linearVelocity = newVelocity;
+        return newVelocity;
+    }
+    private void MovementUpdate(Vector2 playerInput)
+    {   //collision can affect linear velocity
+        Vector2 newVelocity=rigidbody.linearVelocity;
+        if (!isDashing)
+        {
+            newVelocity = WalkUpdate(playerInput, newVelocity);
+        }
+        else//Two or three times faster than normal walking
+        {
+            if (dashTimer <= 0)//reset value
+            {
+                dashTimer = 0.5f;
+                isDashing = false;
+            }else
+            {
+                Vector2 pos = rigidbody.linearVelocity;
+                if (dashFacing == 1)  //1 is right/ 0 is left
+                {
+                    pos.x += dashSpeed * Time.deltaTime;
+
+
+                }
+                else if (dashFacing == 0)
+                {
+                    pos.x -= dashSpeed * Time.deltaTime;
+                }
+                dashTimer -= Time.deltaTime;
+                rigidbody.linearVelocity = pos;
+            }
+
+            
+        }
     }
 
     public bool IsWalking()
@@ -142,9 +193,9 @@ public class PlayerController : MonoBehaviour
     public bool IsGrounded()
     {
         RaycastHit2D hitGroundLeft = Physics2D.Raycast(transform.position + new Vector3(-0.2f, 0,0),
-            Vector2.down, rayLength, groundLayer);
+            Vector3.down, rayLength, groundLayer);
         RaycastHit2D hitGroundRight = Physics2D.Raycast(transform.position + new Vector3(0.2f, 0,0),
-            Vector2.down, rayLength, groundLayer);
+            Vector3.down, rayLength, groundLayer);
        
         if (hitGroundLeft&& hitGroundRight)
         {
