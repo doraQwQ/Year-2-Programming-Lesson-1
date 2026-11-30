@@ -10,6 +10,7 @@ public class PlayerController : MonoBehaviour
     public float apexHeight = 2f;
     private float jumpVelocity;
     bool isJumping = false;
+    bool delayJump = false;
     public Rigidbody2D rigidbody;
     public float speed = 7f;
     public float time = 2f;
@@ -22,6 +23,7 @@ public class PlayerController : MonoBehaviour
     public float xVelocity;
     public float yVelocity;
     public float terminalSpeed = 7f;
+    public float coyoteTime=0.5f;
     private FacingDirection PreviousFacing=FacingDirection.right;
     public enum FacingDirection
     {
@@ -56,6 +58,11 @@ public class PlayerController : MonoBehaviour
             && IsGrounded())
         {
             isJumping = true;
+        }
+        if ((Keyboard.current.spaceKey.isPressed || Keyboard.current.upArrowKey.isPressed)
+            && !IsGrounded())//start timer in fixedUpdate to check ground situations
+        {
+            delayJump = true;
         }
     }
     // Update is called once per frame
@@ -98,6 +105,21 @@ public class PlayerController : MonoBehaviour
             newVelocity.y = jumpVelocity;
             isJumping = false;
         }
+        if (delayJump)  //player reach ground within time
+        {
+            if(IsGrounded() && coyoteTime > 0)  //let player jump
+            {
+                isJumping = true;
+                print(delayJump);
+                coyoteTime = 0.5f;
+                delayJump = false;
+            }
+            coyoteTime -= Time.fixedDeltaTime;  
+        }else if(delayJump && !IsGrounded() &&coyoteTime<=0)    //Player did not reach ground within time
+        {
+            coyoteTime = 0.5f;
+            delayJump = false;
+        }
         newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
         //newVelocity.y = Mathf.Clamp(newVelocity.y,)
         rigidbody.linearVelocity = newVelocity;
@@ -126,12 +148,12 @@ public class PlayerController : MonoBehaviour
        
         if (hitGroundLeft&& hitGroundRight)
         {
-             print("Onground");
+         
             return true;
         }
         else
         {
-            print("Flying");
+           
             return false;
         }   
         
