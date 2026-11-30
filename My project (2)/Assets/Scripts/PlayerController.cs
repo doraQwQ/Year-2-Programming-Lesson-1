@@ -156,7 +156,7 @@ public class PlayerController : MonoBehaviour
                 dashTimer = 0.5f;
                 isDashing = false;
             }else
-            {
+            {   //prevent player keep pressing r and also add a timer 
                 Vector2 pos = rigidbody.linearVelocity;
                 if (dashFacing == 1)  //1 is right/ 0 is left
                 {
