@@ -19,7 +19,9 @@ public class PlayerController : MonoBehaviour
     private float rayLength = 0.67f;
     public LayerMask groundLayer;
     private Vector2 playerInput = Vector2.zero;
-    public float velocity;
+    public float xVelocity;
+    public float yVelocity;
+    public float terminalSpeed = 7f;
     private FacingDirection PreviousFacing=FacingDirection.right;
     public enum FacingDirection
     {
@@ -79,15 +81,25 @@ public class PlayerController : MonoBehaviour
             //}
             //newVelocity.x -= damping * Time.fixedDeltaTime; //applying friction to stop
         }
-        velocity = newVelocity.x;
-        newVelocity.y += gravity * Time.fixedDeltaTime;
+        xVelocity = newVelocity.x;
+        yVelocity = rigidbody.linearVelocity.y;
+        if(gravity * Time.fixedDeltaTime < terminalSpeed)   //terminal velocity prevent falling speed over terminal
+        {
+            newVelocity.y += gravity * Time.fixedDeltaTime;
+        }
+        else
+        {
+            newVelocity.y += terminalSpeed * Time.fixedDeltaTime;
+        }
+        
 
-        if (isJumping)
+        if (isJumping)  //jumping 
         {
             newVelocity.y = jumpVelocity;
             isJumping = false;
         }
         newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
+        //newVelocity.y = Mathf.Clamp(newVelocity.y,)
         rigidbody.linearVelocity = newVelocity;
     }
 
@@ -96,13 +108,11 @@ public class PlayerController : MonoBehaviour
         if (Keyboard.current.rightArrowKey.isPressed|| Keyboard.current.leftArrowKey.isPressed
             || Keyboard.current.dKey.isPressed|| Keyboard.current.aKey.isPressed)
         {
-
-            print("hhah");
+            
             return true;
         }
         else
         {
-            print("bruhs");
             return false;
         }
      
@@ -116,10 +126,12 @@ public class PlayerController : MonoBehaviour
        
         if (hitGroundLeft&& hitGroundRight)
         {
+             print("Onground");
             return true;
         }
         else
         {
+            print("Flying");
             return false;
         }   
         
