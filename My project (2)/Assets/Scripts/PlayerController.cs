@@ -16,7 +16,7 @@ public class PlayerController : MonoBehaviour
     public float time = 2f;
     public float accleration;
     public float damping = 6f;
-    public float maxSpeed = 50f;
+    public float maxSpeed = 20f;
     private float rayLength = 0.67f;
     public LayerMask groundLayer;
     private Vector2 playerInput = Vector2.zero;
@@ -24,10 +24,12 @@ public class PlayerController : MonoBehaviour
     public float yVelocity;
     public float terminalSpeed = 7f;
     public float coyoteTime=0.5f;
-    public float decelTime = 0.5f;
+    public float decelTime = 1f;
     public float deceleration;
     public float dashSpeed = 1f;
     public float dashTimer = 0.5f;
+    private float dashCooldown = 3.5f;
+    private bool dashCool = false;
     private float dashFacing;
     private FacingDirection PreviousFacing=FacingDirection.right;
     public enum FacingDirection
@@ -51,6 +53,7 @@ public class PlayerController : MonoBehaviour
     }
     void Update()
     {
+      
         //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
         //manage the actual movement of the character.
         playerInput.x = 0f;
@@ -63,40 +66,41 @@ public class PlayerController : MonoBehaviour
             playerInput.x = -1f;
         }
         
-        if ((Keyboard.current.spaceKey.isPressed || Keyboard.current.upArrowKey.isPressed)
+        if ((Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)
             && IsGrounded())
         {
             isJumping = true;
         }
-        if ((Keyboard.current.spaceKey.isPressed || Keyboard.current.upArrowKey.isPressed)
+        if ((Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)
             && !IsGrounded())//start timer in fixedUpdate to check ground situations
         {
             delayJump = true;
         }
-        if (Keyboard.current.rKey.isPressed)
+        if (Keyboard.current.rKey.wasPressedThisFrame && !dashCool)   //wait 3 second after dash to dash again
         {
             isDashing = true;
+            dashCool = true;
         }
     }
     // Update is called once per frame
     void FixedUpdate()
-    {     
-       
+    {
+
         MovementUpdate(playerInput);
+
     }
     private Vector2 WalkUpdate(Vector2 playerInput, Vector2 newVelocity)
     {
-        
         if (playerInput.x != 0)
         {
             newVelocity.x += playerInput.x * accleration * Time.fixedDeltaTime;
         }
         else
         {   //decelerate
-            //newVelocity.x = Mathf.MoveTowards(newVelocity.x, 0f, damping *Time.deltaTime);
-            print("decelerate");
             float changeInX = Mathf.Sign(newVelocity.x) * deceleration * Time.fixedDeltaTime;
-            if (changeInX > newVelocity.x)
+            
+            
+            if (Mathf.Abs(changeInX) > Mathf.Abs(newVelocity.x))
             {
                 newVelocity.x = 0f;
             }
@@ -104,10 +108,11 @@ public class PlayerController : MonoBehaviour
             {
                 newVelocity.x -= changeInX;
             }
+               
             // calculate the new pos by having the current position - new position in another direciton
         }
 
-        xVelocity = playerInput.x;
+        xVelocity = rigidbody.linearVelocity.x;
         yVelocity = rigidbody.linearVelocity.y;
         if (gravity * Time.fixedDeltaTime < terminalSpeed)   //terminal velocity prevent falling speed over 
         {
@@ -140,7 +145,6 @@ public class PlayerController : MonoBehaviour
             coyoteTime = 0.5f;
             delayJump = false;
         }
-        //newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
         return newVelocity;
     }
     private void MovementUpdate(Vector2 playerInput)
@@ -152,12 +156,13 @@ public class PlayerController : MonoBehaviour
         }
         else//Two or three times faster than normal walking
         {
+
             if (dashTimer <= 0)//reset value
             {
                 dashTimer = 0.5f;
                 isDashing = false;
-            }else
-            {   //prevent player keep pressing r and also add a timer cooldown
+            }else          
+            { 
                 Vector2 pos = rigidbody.linearVelocity;
                 if (dashFacing == 1)  //1 is right/ 0 is left
                 {
@@ -168,12 +173,24 @@ public class PlayerController : MonoBehaviour
                     pos.x -= dashSpeed * Time.deltaTime;
                 }
                 dashTimer -= Time.deltaTime;
+                pos.y = 0;
                 rigidbody.linearVelocity = pos;
-            }
-
+                
+            }                
             
         }
+        if (dashCool)   //cooldown timer
+        {
+            dashCooldown -= Time.fixedDeltaTime;
+        }
+        if (dashCooldown <= 0)      //reset dash cooldown
+        {
+            dashCooldown = 3.5f;
+            dashCool = false;
+        }
         rigidbody.linearVelocity=newVelocity;
+        xVelocity = rigidbody.linearVelocity.x;
+        yVelocity = rigidbody.linearVelocity.y;
     }
 
     public bool IsWalking()
@@ -181,7 +198,7 @@ public class PlayerController : MonoBehaviour
         if (Keyboard.current.rightArrowKey.isPressed|| Keyboard.current.leftArrowKey.isPressed
             || Keyboard.current.dKey.isPressed|| Keyboard.current.aKey.isPressed)
         {
-            print("Yeahhh");
+            //print("Yeahhh");
             return true;
         }
         else
