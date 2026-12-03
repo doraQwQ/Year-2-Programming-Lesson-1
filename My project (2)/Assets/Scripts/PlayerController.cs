@@ -16,7 +16,7 @@ public class PlayerController : MonoBehaviour
     public float time = 2f;
     public float accleration;
     public float damping = 6f;
-    public float maxSpeed = 6f;
+    public float maxSpeed = 50f;
     private float rayLength = 0.67f;
     public LayerMask groundLayer;
     private Vector2 playerInput = Vector2.zero;
@@ -25,6 +25,7 @@ public class PlayerController : MonoBehaviour
     public float terminalSpeed = 7f;
     public float coyoteTime=0.5f;
     public float decelTime = 0.5f;
+    public float deceleration;
     public float dashSpeed = 1f;
     public float dashTimer = 0.5f;
     private float dashFacing;
@@ -46,24 +47,22 @@ public class PlayerController : MonoBehaviour
         accleration = maxSpeed / time;
         gravity = -2 * apexHeight / (apexTime * apexTime);
         jumpVelocity = 2 * apexHeight / apexTime;
+        deceleration = maxSpeed / decelTime;
     }
     void Update()
     {
         //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
         //manage the actual movement of the character.
-        
+        playerInput.x = 0f;
         if (Keyboard.current.rightArrowKey.isPressed || Keyboard.current.dKey.isPressed)
         {
-            playerInput.x += 1f;
+            playerInput.x = 1f;
         }
         if (Keyboard.current.leftArrowKey.isPressed || Keyboard.current.aKey.isPressed)
         {
-            playerInput.x -= 1f;
+            playerInput.x = -1f;
         }
-        if (Keyboard.current.leftArrowKey.wasReleasedThisFrame && Keyboard.current.aKey.wasReleasedThisFrame)
-        {
-            playerInput.x = 0f;
-        }
+        
         if ((Keyboard.current.spaceKey.isPressed || Keyboard.current.upArrowKey.isPressed)
             && IsGrounded())
         {
@@ -95,7 +94,8 @@ public class PlayerController : MonoBehaviour
         else
         {   //decelerate
             //newVelocity.x = Mathf.MoveTowards(newVelocity.x, 0f, damping *Time.deltaTime);
-            float changeInX = Mathf.Sign(newVelocity.x) * decelTime * Time.fixedDeltaTime;
+            print("decelerate");
+            float changeInX = Mathf.Sign(newVelocity.x) * deceleration * Time.fixedDeltaTime;
             if (changeInX > newVelocity.x)
             {
                 newVelocity.x = 0f;
@@ -106,7 +106,8 @@ public class PlayerController : MonoBehaviour
             }
             // calculate the new pos by having the current position - new position in another direciton
         }
-        xVelocity = newVelocity.x;
+
+        xVelocity = playerInput.x;
         yVelocity = rigidbody.linearVelocity.y;
         if (gravity * Time.fixedDeltaTime < terminalSpeed)   //terminal velocity prevent falling speed over 
         {
@@ -139,7 +140,7 @@ public class PlayerController : MonoBehaviour
             coyoteTime = 0.5f;
             delayJump = false;
         }
-        newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
+        //newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
         return newVelocity;
     }
     private void MovementUpdate(Vector2 playerInput)
@@ -156,13 +157,11 @@ public class PlayerController : MonoBehaviour
                 dashTimer = 0.5f;
                 isDashing = false;
             }else
-            {   //prevent player keep pressing r and also add a timer 
+            {   //prevent player keep pressing r and also add a timer cooldown
                 Vector2 pos = rigidbody.linearVelocity;
                 if (dashFacing == 1)  //1 is right/ 0 is left
                 {
                     pos.x += dashSpeed * Time.deltaTime;
-
-
                 }
                 else if (dashFacing == 0)
                 {
@@ -174,6 +173,7 @@ public class PlayerController : MonoBehaviour
 
             
         }
+        rigidbody.linearVelocity=newVelocity;
     }
 
     public bool IsWalking()
@@ -181,7 +181,7 @@ public class PlayerController : MonoBehaviour
         if (Keyboard.current.rightArrowKey.isPressed|| Keyboard.current.leftArrowKey.isPressed
             || Keyboard.current.dKey.isPressed|| Keyboard.current.aKey.isPressed)
         {
-            
+            print("Yeahhh");
             return true;
         }
         else
