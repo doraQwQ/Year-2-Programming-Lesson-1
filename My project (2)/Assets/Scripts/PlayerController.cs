@@ -31,6 +31,9 @@ public class PlayerController : MonoBehaviour
     private float dashCooldown = 3.5f;
     private bool dashCool = false;
     private float dashFacing;
+    private int jumpCount = 0;
+    private bool changeState = false; 
+
     private FacingDirection PreviousFacing=FacingDirection.right;
     public enum FacingDirection
     {
@@ -65,21 +68,28 @@ public class PlayerController : MonoBehaviour
         {
             playerInput.x = -1f;
         }
-        
+
         if ((Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)
-            && IsGrounded())
+            && IsGrounded()&&!isJumping)    //when no jumping,and is grounded player can jump
         {
             isJumping = true;
+            jumpCount = 1;
+            
         }
         if ((Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)
-            && !IsGrounded())//start timer in fixedUpdate to check ground situations
-        {
+            && !IsGrounded())//start timer in fixedUpdate to check ground situations    //check for coyote jump
+        {                    //And double jump
             delayJump = true;
+            jumpCount +=1;
         }
         if (Keyboard.current.rKey.wasPressedThisFrame && !dashCool)   //wait 3 second after dash to dash again
         {
             isDashing = true;
             dashCool = true;
+        }
+        if (Keyboard.current.pKey.wasPressedThisFrame)
+        {
+            changeState = !changeState;
         }
     }
     // Update is called once per frame
@@ -91,6 +101,13 @@ public class PlayerController : MonoBehaviour
     }
     private Vector2 WalkUpdate(Vector2 playerInput, Vector2 newVelocity)
     {
+        if (changeState)
+        {
+            Vector2 temp = newVelocity;
+            newVelocity = new Vector2(temp.y, temp.x);
+
+
+        }
         if (playerInput.x != 0)
         {
             newVelocity.x += playerInput.x * accleration * Time.fixedDeltaTime;
@@ -112,8 +129,7 @@ public class PlayerController : MonoBehaviour
             // calculate the new pos by having the current position - new position in another direciton
         }
 
-        xVelocity = rigidbody.linearVelocity.x;
-        yVelocity = rigidbody.linearVelocity.y;
+
         if (gravity * Time.fixedDeltaTime < terminalSpeed)   //terminal velocity prevent falling speed over 
         {
             newVelocity.y += gravity * Time.fixedDeltaTime;
@@ -123,18 +139,27 @@ public class PlayerController : MonoBehaviour
             newVelocity.y += terminalSpeed * Time.fixedDeltaTime;
         }
 
-
         if (isJumping)  //jumping 
         {
             newVelocity.y = jumpVelocity;
             isJumping = false;
+        }
+        if(jumpCount==2)  //double jump height is smaller
+        {
+            print("doubleJump!!");
+            newVelocity.y = jumpVelocity;
+            jumpCount = 3;
+            
+        }
+        if (IsGrounded())//reset jump count when player reach ground
+        {
+            jumpCount = 0;
         }
         if (delayJump)  //player reach ground within time
         {
             if (IsGrounded() && coyoteTime > 0)  //let player jump
             {
                 isJumping = true;
-                print(delayJump);
                 coyoteTime = 0.5f;
                 delayJump = false;
             }
