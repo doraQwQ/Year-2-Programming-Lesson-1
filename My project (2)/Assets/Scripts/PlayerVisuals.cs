@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 /// <summary>
@@ -26,12 +27,29 @@ public class PlayerVisuals : MonoBehaviour
     {
         VisualsUpdate();
     }
+    public void ChangeAnimation(PlayerController.VisualState newState)
+    {
+        switch (newState) { 
+            case PlayerController.VisualState.idle:
+             animator.Play("idle");
+            break;
 
+        case PlayerController.VisualState.walk:
+            animator.Play("Walking");
+            break;
+        case PlayerController.VisualState.jump:
+            animator.Play("Jumping");
+            break;
+        }
+
+    }
+ 
     //It is not recommended to make changes to the functionality of this code for the W10 journal.
     private void VisualsUpdate()
     {
-        animator.SetBool(isWalkingHash, playerController.IsWalking());
-        animator.SetBool(isGroundedHash, playerController.IsGrounded());
+       
+        //animator.SetBool(isWalkingHash, playerController.IsWalking());
+        //animator.SetBool(isGroundedHash, playerController.IsGrounded());
         switch (playerController.GetFacingDirection())
         {
             case PlayerController.FacingDirection.left:
