@@ -1814,27 +1814,12 @@ MonoBehaviour:
     m_Bits: 16
   xVelocity: 0
   yVelocity: 0
-  terminalSpeed: 3
+  terminalSpeed: 7
   coyoteTime: 0.5
   decelTime: 0.5
   deceleration: 0
   dashSpeed: 1
   dashTimer: 0.5
-  onVisualStateChange:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1433354316}
-        m_TargetAssemblyTypeName: PlayerVisuals, Assembly-CSharp
-        m_MethodName: ChangeAnimation
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
   isDashing: 0
 --- !u!4 &1433354315
 Transform:

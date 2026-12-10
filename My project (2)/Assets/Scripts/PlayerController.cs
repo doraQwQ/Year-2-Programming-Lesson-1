@@ -37,7 +37,7 @@ public class PlayerController : MonoBehaviour
     private int jumpCount = 0;
     private bool changeState = false;
     private bool coroutineJump = false;
-    private Coroutine coyoteCoroutine;
+    public Coroutine CoyoteCoroutine;
     private FacingDirection PreviousFacing=FacingDirection.right;
     public enum FacingDirection
     {
@@ -61,7 +61,7 @@ public class PlayerController : MonoBehaviour
     }
     void Update()
     {
-        bool isground = IsGrounded();
+      
         //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
         //manage the actual movement of the character.
         playerInput.x = 0f;
@@ -75,19 +75,19 @@ public class PlayerController : MonoBehaviour
         }
 
         if ((Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)
-            && isground&&!isJumping)    //when no jumping,and is grounded player can jump
+            && IsGrounded()&&!isJumping)    //when no jumping,and is grounded player can jump
         {
             isJumping = true;
             jumpCount = 1;
             
         }
         if((Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)&&
-            isground|| coyoteCoroutine != null)
+            IsGrounded||CoyoteCoroutine != null)
         {
             coroutineJump = true;
         }
         if ((Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)
-            && !isground)//start timer in fixedUpdate to check ground situations    //check for coyote jump
+            && !IsGrounded())//start timer in fixedUpdate to check ground situations    //check for coyote jump
         {                    //And double jump
             delayJump = true;
             jumpCount +=1;
@@ -107,7 +107,6 @@ public class PlayerController : MonoBehaviour
     {
         bool isWalking = IsWalking();
         bool isGrouded = IsGrounded();
-       
         switch (currentVisualState)
         {
             case VisualState.idle://Swtich cases goes in the values that currentVisualState currently holds.
@@ -133,7 +132,6 @@ public class PlayerController : MonoBehaviour
                     currentVisualState = VisualState.jump;
                     onVisualStateChange.Invoke(currentVisualState);
                 }
-                break;
             case VisualState.jump:
                 if (isGrouded)
                 {
@@ -148,8 +146,6 @@ public class PlayerController : MonoBehaviour
                         onVisualStateChange.Invoke(currentVisualState);
                     }
                 }
-                break;
-
         }
     }
     // Update is called once per frame
@@ -251,17 +247,19 @@ public class PlayerController : MonoBehaviour
                 isDashing = false;
             }else          
             { 
-                
+                Vector2 pos = rigidbody.linearVelocity;
                 if (dashFacing == 1)  //1 is right/ 0 is left
                 {
-                    newVelocity.x += dashSpeed * Time.deltaTime;
+                    pos.x += dashSpeed * Time.deltaTime;
                 }
                 else if (dashFacing == 0)
                 {
-                    newVelocity.x -= dashSpeed * Time.deltaTime;
+                    pos.x -= dashSpeed * Time.deltaTime;
                 }
                 dashTimer -= Time.deltaTime;
-                newVelocity.y = 0;                   
+                pos.y = 0;
+                rigidbody.linearVelocity = pos;
+                
             }                
             
         }
@@ -275,7 +273,8 @@ public class PlayerController : MonoBehaviour
             dashCool = false;
         }
         rigidbody.linearVelocity=newVelocity;
-        
+        xVelocity = rigidbody.linearVelocity.x;
+        yVelocity = rigidbody.linearVelocity.y;
     }
 
     public bool IsWalking()
