@@ -26,7 +26,7 @@ public class PlayerController : MonoBehaviour
     public float coyoteTime=0.5f;
     public float decelTime = 1f;
     public float deceleration;
-    public float dashSpeed = 3f;
+    public float dashSpeed = 1f;
     public float dashTimer = 0.5f;
     private float dashCooldown = 3.5f;
     private bool dashCool = false;
