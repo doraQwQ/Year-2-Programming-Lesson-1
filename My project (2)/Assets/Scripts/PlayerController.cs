@@ -125,7 +125,6 @@ public class PlayerController : MonoBehaviour
         if (playerInput.x != 0) //normal walking
         {
             newVelocity.x += playerInput.x * accleration * Time.fixedDeltaTime;
-
         }
         else        //deceleration
         {
@@ -169,7 +168,6 @@ public class PlayerController : MonoBehaviour
             if (IsGrounded() && coyoteTime > 0)  //let player jump
             {
                 isJumping = true;
-                print("CoyoteJump");
                 coyoteTime = 0.1f;
                 delayJump = false;
             }
@@ -185,7 +183,7 @@ public class PlayerController : MonoBehaviour
         //    coyoteTime = 0.1f;
         //    delayJump = false;
         //}
-        newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
+        //newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
         return newVelocity;
     }
     private void MovementUpdate(Vector2 playerInput)
