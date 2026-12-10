@@ -1805,10 +1805,10 @@ MonoBehaviour:
   apexHeight: 2
   rigidbody: {fileID: 1433354317}
   speed: 0.5
-  time: 0.5
+  time: 2
   accleration: 0.5
   damping: 6
-  maxSpeed: 3
+  maxSpeed: 20
   groundLayer:
     serializedVersion: 2
     m_Bits: 16
