@@ -1,9 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
@@ -35,21 +32,19 @@ public class PlayerController : MonoBehaviour
     private bool dashCool = false;
     private float dashFacing;
     private int jumpCount = 0;
-    private bool changeState = false;
-    private bool coroutineJump = false;
-    public Coroutine CoyoteCoroutine;
+    private bool changeState = false; 
+
     private FacingDirection PreviousFacing=FacingDirection.right;
     public enum FacingDirection
     {
         left, right
     }
 
-    public enum VisualState
+    public enum MoveState
     {
         idle, walk, jump, dash
     }
-    private VisualState currentVisualState = VisualState.idle;
-    public UnityEvent<VisualState> onVisualStateChange;
+    private MoveState currentMoveState = MoveState.idle;
     public bool isDashing = false;
     // Start is called before the first frame update
     void Start()
@@ -81,11 +76,6 @@ public class PlayerController : MonoBehaviour
             jumpCount = 1;
             
         }
-        if((Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)&&
-            IsGrounded||CoyoteCoroutine != null)
-        {
-            coroutineJump = true;
-        }
         if ((Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)
             && !IsGrounded())//start timer in fixedUpdate to check ground situations    //check for coyote jump
         {                    //And double jump
@@ -100,52 +90,6 @@ public class PlayerController : MonoBehaviour
         if (Keyboard.current.pKey.wasPressedThisFrame)
         {
             changeState = !changeState;
-        }
-        StateUpdate();
-    }
-    private void StateUpdate()
-    {
-        bool isWalking = IsWalking();
-        bool isGrouded = IsGrounded();
-        switch (currentVisualState)
-        {
-            case VisualState.idle://Swtich cases goes in the values that currentVisualState currently holds.
-                //if charcter is in idle, do this. //and change the things if it ,matches the if statement
-                if (isWalking)
-                {
-                    currentVisualState = VisualState.walk;
-                    onVisualStateChange.Invoke(currentVisualState);
-                }
-                if (isGrouded)
-                {
-                    currentVisualState = VisualState.jump;
-                    onVisualStateChange.Invoke(currentVisualState);
-                }
-                break;
-            case VisualState.walk:
-              if(!isWalking){
-                    currentVisualState = VisualState.idle;
-                    onVisualStateChange.Invoke(currentVisualState);
-                }
-                if (!isGrouded)
-                {
-                    currentVisualState = VisualState.jump;
-                    onVisualStateChange.Invoke(currentVisualState);
-                }
-            case VisualState.jump:
-                if (isGrouded)
-                {
-                    if (isWalking)
-                    {
-                        currentVisualState = VisualState.walk;
-                        onVisualStateChange.Invoke(currentVisualState);
-                    }
-                    else
-                    {
-                        currentVisualState = VisualState.idle;
-                        onVisualStateChange.Invoke(currentVisualState);
-                    }
-                }
         }
     }
     // Update is called once per frame
@@ -185,17 +129,14 @@ public class PlayerController : MonoBehaviour
             // calculate the new pos by having the current position - new position in another direciton
         }
 
-        //if (gravity * Time.fixedDeltaTime < terminalSpeed)   //terminal velocity prevent falling speed over 
-        //{
-        //    newVelocity.y += gravity * Time.fixedDeltaTime;
-        //}
-        //else
-        //{
-        //    newVelocity.y += terminalSpeed * Time.fixedDeltaTime;
-        //}
-        if (newVelocity.y < -terminalSpeed)
+
+        if (gravity * Time.fixedDeltaTime < terminalSpeed)   //terminal velocity prevent falling speed over 
         {
-            newVelocity.y = terminalSpeed;
+            newVelocity.y += gravity * Time.fixedDeltaTime;
+        }
+        else
+        {
+            newVelocity.y += terminalSpeed * Time.fixedDeltaTime;
         }
 
         if (isJumping)  //jumping 
@@ -297,14 +238,7 @@ public class PlayerController : MonoBehaviour
             Vector3.down, rayLength, groundLayer);
         RaycastHit2D hitGroundRight = Physics2D.Raycast(transform.position + new Vector3(0.2f, 0,0),
             Vector3.down, rayLength, groundLayer);
-        if (IsGrounded()&& !(hitGroundLeft|| hitGroundRight)&&!isJumping) //compairs if the user was grounded and then
-        {                                                   //the next monent it is not grounded.
-            StartCoroutine(CoyoteCoroutine());              //Then start Coyote Time
-        }
-        if(!IsGrounded()&&hitGroundLeft&& hitGroundRight)
-        {
-            isJumping = false;
-        }
+       
         if (hitGroundLeft&& hitGroundRight)
         {
          
@@ -314,17 +248,8 @@ public class PlayerController : MonoBehaviour
         {
            
             return false;
-        }
+        }   
         
-    }
-    /*start when the player have just leave the ground 
-     * 
-     * 
-     */
-    IEnumerator CoyoteCoroutine()
-    {//run the coroutine for that many seconds.
-        yield return new WaitForSeconds(coyoteTime);
-
     }
 
     public FacingDirection GetFacingDirection()
