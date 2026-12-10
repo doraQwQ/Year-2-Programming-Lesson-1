@@ -152,7 +152,6 @@ public class PlayerController : MonoBehaviour
             Vector2.down, rayLength, groundLayer);
         RaycastHit2D hitGroundRight = Physics2D.Raycast(transform.position + new Vector3(0.358f, 0,0),
             Vector2.down, rayLength, groundLayer);
-      
 
         if (hitGroundLeft|| hitGroundRight)
         {
