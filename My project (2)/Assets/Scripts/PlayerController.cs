@@ -71,13 +71,11 @@ public class PlayerController : MonoBehaviour
         {
             if (jumpCount == 0 && IsGrounded())
             {
-                print("First Jump");
                 isJumping = true;
                 jumpCount += 1;
             }
             else if (jumpCount==1 && !IsGrounded())
             {
-                print("2 Jump");
                 delayJump = true;
                 isJumping = true;
                 jumpCount = 2;
@@ -158,9 +156,12 @@ public class PlayerController : MonoBehaviour
             isJumping = false;
         }
      
-        if (IsGrounded())
+        if (IsGrounded()&&newVelocity.y<0)
         {
             jumpCount = 0;
+        }
+        if (IsGrounded())
+        {
             coyoteTime = 0.1f;
         }
         if (delayJump)  //player reach ground within time
