@@ -11,11 +11,17 @@ public class PlayerController : MonoBehaviour
     public float jumpVelocity;
     bool isJumping = false;
     bool delayJump = false;
+    bool dashCooldown = false;
+    float dashCooldownTimer = 2f;
+    public float dashTimer = 0.5f;
+    public bool dash = false;
+    int dashFacing;
     public Rigidbody2D rigidbody;
     public float speed = 7f;
     public float time = 2f;
     public float accleration=30f;
-    public float damping = 6f;
+    public float deceleration;
+    public float decelerationTime=0.5f;
     public float maxSpeed = 6f;
     private float rayLength = 0.67f;
     public LayerMask groundLayer;
@@ -28,14 +34,19 @@ public class PlayerController : MonoBehaviour
     public enum FacingDirection
     {
         left, right
+    }   
+    public enum VisualState
+    {
+        idle, walk, jump, dash
     }
 
     // Start is called before the first frame update
     void Start()
     {
-        //accleration = maxSpeed / time;
+        accleration = maxSpeed / time;
         gravity = -2 * apexHeight / (apexTime * apexTime);
         jumpVelocity = 2 * apexHeight / apexTime;
+        deceleration = maxSpeed / decelerationTime;
     }
     void Update()
     {
@@ -64,14 +75,32 @@ public class PlayerController : MonoBehaviour
         {
             delayJump = true;
         }
+        if(Keyboard.current.eKey.wasPressedThisFrame && !dashCooldown && !dash)  //dash can only work once after 2s cooldown
+        {
+            if(Keyboard.current.rightArrowKey.isPressed || Keyboard.current.dKey.isPressed)
+            {
+                dashFacing = 0;
+            }else if(Keyboard.current.leftArrowKey.isPressed || Keyboard.current.aKey.isPressed)
+            {
+                dashFacing = 1;
+            }else if(Keyboard.current.spaceKey.isPressed || Keyboard.current.upArrowKey.isPressed)
+            {
+                dashFacing = 2;
+            }else if(Keyboard.current.downArrowKey.isPressed || Keyboard.current.sKey.isPressed)
+            {
+                dashFacing = 3;
+            }else      //default to left side
+            {
+                dashFacing = 1;
+            }
+            dashCooldown = true;
+            dash = true;
+        }
     }
     // Update is called once per frame
     void FixedUpdate()
     {
-
-        
             MovementUpdate(playerInput);
-        
     }
 
     private void MovementUpdate(Vector2 playerInput)
@@ -84,9 +113,10 @@ public class PlayerController : MonoBehaviour
         }
         else        //deceleration
         {
-            newVelocity.x = Mathf.MoveTowards(newVelocity.x, 0f, damping *Time.fixedDeltaTime);
+            newVelocity.x = Mathf.MoveTowards(newVelocity.x, 0f, deceleration * Time.fixedDeltaTime);
    
         }
+        
         // Applying gravity
         if (!IsGrounded() || newVelocity.y > 0)
         {
@@ -128,6 +158,42 @@ public class PlayerController : MonoBehaviour
             delayJump = false;
         }
         newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
+        if (dash)   //player should get higher speed for 0.5s and lock screen facing and countdown
+        {
+            if (dashCooldownTimer > 0)
+            {
+                dashCooldownTimer -= Time.fixedDeltaTime;
+            }
+            else
+            {
+                dashTimer = 0;
+                dashCooldownTimer = 2f;
+                dashCooldown = false;
+                dash = false;
+            }
+            dashTimer -= Time.fixedDeltaTime;
+            if (dashTimer > 0)
+            {
+                if (dashFacing == 1)      //Going Left 
+                {
+                    newVelocity.x += -2 * accleration * Time.fixedDeltaTime;
+                }
+                else if (dashFacing == 0)       //Going Right
+                {
+                    newVelocity.x += 2 * accleration * Time.fixedDeltaTime;
+                }
+                else if (dashFacing == 2)        //Going upward
+                {
+                    newVelocity.y += 2 * accleration * Time.fixedDeltaTime;
+                }
+                else if (dashFacing == 3)      //Going downward
+                {
+                    newVelocity.y += -2 * accleration * Time.fixedDeltaTime;
+                }
+            }
+        }
+        xVelocity = newVelocity.x;
+        yVelocity = newVelocity.y;
         rigidbody.linearVelocity = newVelocity;
 
     }
