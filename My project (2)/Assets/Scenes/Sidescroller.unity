@@ -1755,6 +1755,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1433354315}
   - component: {fileID: 1433354314}
+  - component: {fileID: 1433354319}
   - component: {fileID: 1433354316}
   - component: {fileID: 1433354313}
   - component: {fileID: 1433354317}
@@ -1795,7 +1796,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1433354312}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 86a1ce42ea3e3dd44868493ae73ec06d, type: 3}
   m_Name: 
@@ -1859,7 +1860,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1433354312}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ffdd411a646bfb140b4df4f5fc97b74f, type: 3}
   m_Name: 
@@ -1940,6 +1941,24 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.726356, y: 1.070292}
   m_EdgeRadius: 0
+--- !u!114 &1433354319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1433354312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f054a60a288f864e823a47b5dfc7879, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FixMovenment
+  playerRB: {fileID: 1433354317}
+  apexHeight: 2
+  apexTime: 0.5
+  maxSpeed: 0.6
+  accelerationTime: 0.5
+  acceleration: 0
 --- !u!1 &1598075209
 GameObject:
   m_ObjectHideFlags: 0
