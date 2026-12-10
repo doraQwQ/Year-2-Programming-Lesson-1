@@ -8,13 +8,13 @@ public class PlayerController : MonoBehaviour
     public float gravity;
     public float apexTime = 0.5f;
     public float apexHeight = 2f;
-    private float jumpVelocity;
+    public float jumpVelocity;
     bool isJumping = false;
     bool delayJump = false;
     public Rigidbody2D rigidbody;
     public float speed = 7f;
     public float time = 2f;
-    public float accleration;
+    public float accleration=30f;
     public float damping = 6f;
     public float maxSpeed = 6f;
     private float rayLength = 0.67f;
@@ -33,7 +33,7 @@ public class PlayerController : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        accleration = maxSpeed / time;
+        //accleration = maxSpeed / time;
         gravity = -2 * apexHeight / (apexTime * apexTime);
         jumpVelocity = 2 * apexHeight / apexTime;
     }
@@ -41,14 +41,14 @@ public class PlayerController : MonoBehaviour
     {
         //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
         //manage the actual movement of the character.
-        
+        playerInput = Vector2.zero;
         if (Keyboard.current.rightArrowKey.isPressed || Keyboard.current.dKey.isPressed)
         {
-            playerInput.x += 1f;
+            playerInput.x = 1f;
         }
         if (Keyboard.current.leftArrowKey.isPressed || Keyboard.current.aKey.isPressed)
         {
-            playerInput.x -= 1f;
+            playerInput.x =- 1f;
         }
         if (Keyboard.current.leftArrowKey.wasReleasedThisFrame && Keyboard.current.aKey.wasReleasedThisFrame)
         {
@@ -67,9 +67,11 @@ public class PlayerController : MonoBehaviour
     }
     // Update is called once per frame
     void FixedUpdate()
-    {     
-       
-        MovementUpdate(playerInput);
+    {
+
+        
+            MovementUpdate(playerInput);
+        
     }
 
     private void MovementUpdate(Vector2 playerInput)
@@ -78,19 +80,24 @@ public class PlayerController : MonoBehaviour
         if (playerInput.x != 0)
         {
             newVelocity.x += playerInput.x * accleration * Time.fixedDeltaTime;
+       
+        }
+        else        //deceleration
+        {
+            newVelocity.x = Mathf.MoveTowards(newVelocity.x, 0f, damping *Time.fixedDeltaTime);
+   
+        }
+        // Applying gravity
+        if (!IsGrounded() || newVelocity.y > 0)
+        {
+            newVelocity.y += gravity * Time.fixedDeltaTime;
         }
         else
         {
-            newVelocity.x = Mathf.MoveTowards(newVelocity.x, 0f, damping *Time.fixedDeltaTime);
-            //if (newVelocity.x != 0)
-            //{
-            //    newVelocity.x -= damping * Time.fixedDeltaTime; //applying friction to stop
-            //}
-            //newVelocity.x -= damping * Time.fixedDeltaTime; //applying friction to stop
+            newVelocity.y = 0f;
         }
-        xVelocity = newVelocity.x;
-        yVelocity = rigidbody.linearVelocity.y;
-        if(gravity * Time.fixedDeltaTime < terminalSpeed)   //terminal velocity prevent falling speed over terminal
+
+        if (gravity * Time.fixedDeltaTime < terminalSpeed)   //terminal velocity prevent falling speed over terminal
         {
             newVelocity.y += gravity * Time.fixedDeltaTime;
         }
@@ -110,7 +117,7 @@ public class PlayerController : MonoBehaviour
             if(IsGrounded() && coyoteTime > 0)  //let player jump
             {
                 isJumping = true;
-                print(delayJump);
+              
                 coyoteTime = 0.5f;
                 delayJump = false;
             }
@@ -121,8 +128,8 @@ public class PlayerController : MonoBehaviour
             delayJump = false;
         }
         newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
-        //newVelocity.y = Mathf.Clamp(newVelocity.y,)
         rigidbody.linearVelocity = newVelocity;
+
     }
 
     public bool IsWalking()
