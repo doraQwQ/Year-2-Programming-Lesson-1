@@ -29,7 +29,9 @@ public class PlayerController : MonoBehaviour
     public float xVelocity;
     public float yVelocity;
     public float terminalSpeed = 7f;
-    public float coyoteTime=0.2f;
+    public float coyoteTime=0.1f;
+    public bool wrongState;
+    public float jumpCount = 0f;
     private FacingDirection PreviousFacing=FacingDirection.right;
     public enum FacingDirection
     {
@@ -65,15 +67,26 @@ public class PlayerController : MonoBehaviour
         {
             playerInput.x = 0f;
         }
-        if ((Keyboard.current.spaceKey.isPressed || Keyboard.current.upArrowKey.isPressed)
-            && IsGrounded())
+        if (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame) //On the ground doing the first jump
         {
-            isJumping = true;
+            if (jumpCount == 0 && IsGrounded())
+            {
+                print("First Jump");
+                isJumping = true;
+                jumpCount += 1;
+            }
+            else if (jumpCount==1 && !IsGrounded())
+            {
+                print("2 Jump");
+                delayJump = true;
+                isJumping = true;
+                jumpCount = 2;
+            }
         }
-        if ((Keyboard.current.spaceKey.isPressed || Keyboard.current.upArrowKey.isPressed)
-            && !IsGrounded())//start timer in fixedUpdate to check ground situations
+      
+        if (Keyboard.current.pKey.wasPressedThisFrame)
         {
-            delayJump = true;
+            wrongState = !wrongState;
         }
         if(Keyboard.current.eKey.wasPressedThisFrame && !dashCooldown && !dash)  //dash can only work once after 2s cooldown
         {
@@ -102,21 +115,25 @@ public class PlayerController : MonoBehaviour
     {
             MovementUpdate(playerInput);
     }
+    private Vector2 WalkUpdate(Vector2 playerInput, Vector2 newVelocity)
+    {
+        if (wrongState) //flip the value of x and y 
+        {
+            Vector2 temp = newVelocity;
+            newVelocity = new Vector2(temp.y, temp.x);
 
-    private void MovementUpdate(Vector2 playerInput)
-    {   //collision can affect linear velocity
-        Vector2 newVelocity=rigidbody.linearVelocity;   
-        if (playerInput.x != 0)
+
+        }   
+        if (playerInput.x != 0) //normal walking
         {
             newVelocity.x += playerInput.x * accleration * Time.fixedDeltaTime;
-       
+
         }
         else        //deceleration
         {
             newVelocity.x = Mathf.MoveTowards(newVelocity.x, 0f, deceleration * Time.fixedDeltaTime);
-   
+
         }
-        
         // Applying gravity
         if (!IsGrounded() || newVelocity.y > 0)
         {
@@ -135,29 +152,44 @@ public class PlayerController : MonoBehaviour
         {
             newVelocity.y += terminalSpeed * Time.fixedDeltaTime;
         }
-        
-
         if (isJumping)  //jumping 
         {
             newVelocity.y = jumpVelocity;
             isJumping = false;
         }
+     
+        if (IsGrounded())
+        {
+            jumpCount = 0;
+            coyoteTime = 0.1f;
+        }
         if (delayJump)  //player reach ground within time
         {
-            if(IsGrounded() && coyoteTime > 0)  //let player jump
+            if (IsGrounded() && coyoteTime > 0)  //let player jump
             {
                 isJumping = true;
-              
-                coyoteTime = 0.2f;
+                print("CoyoteJump");
+                coyoteTime = 0.1f;
                 delayJump = false;
             }
-            coyoteTime -= Time.fixedDeltaTime;  
-        }else if(delayJump && !IsGrounded() &&coyoteTime<=0)    //Player did not reach ground within time
-        {
-            coyoteTime = 0.2f;
-            delayJump = false;
+            coyoteTime -= Time.fixedDeltaTime;
+            if (coyoteTime <= 0)    //Player did not reach ground within time
+            {
+                coyoteTime = 0.1f;
+                delayJump = false;
+            }
         }
+        //else if (coyoteTime <= 0)    //Player did not reach ground within time
+        //{
+        //    coyoteTime = 0.1f;
+        //    delayJump = false;
+        //}
         newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
+        return newVelocity;
+    }
+    private void MovementUpdate(Vector2 playerInput)
+    {   //collision can affect linear velocity
+        Vector2 newVelocity=rigidbody.linearVelocity;   
         if (dash)   //player should get higher speed for 0.5s and lock screen facing and countdown
         {
             if (dashCooldownTimer > 0)
@@ -192,6 +224,10 @@ public class PlayerController : MonoBehaviour
                 }
             }
         }
+        else
+        {
+            newVelocity = WalkUpdate(playerInput, newVelocity);
+        }
         xVelocity = newVelocity.x;
         yVelocity = newVelocity.y;
         rigidbody.linearVelocity = newVelocity;
@@ -203,7 +239,6 @@ public class PlayerController : MonoBehaviour
         if (Keyboard.current.rightArrowKey.isPressed|| Keyboard.current.leftArrowKey.isPressed
             || Keyboard.current.dKey.isPressed|| Keyboard.current.aKey.isPressed)
         {
-            
             return true;
         }
         else
