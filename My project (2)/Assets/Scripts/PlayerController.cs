@@ -23,7 +23,7 @@ public class PlayerController : MonoBehaviour
     public float xVelocity;
     public float yVelocity;
     public float terminalSpeed = 7f;
-    public float coyoteTime=0.5f;
+    public float coyoteTime=0.2f;
     private FacingDirection PreviousFacing=FacingDirection.right;
     public enum FacingDirection
     {
@@ -118,13 +118,13 @@ public class PlayerController : MonoBehaviour
             {
                 isJumping = true;
               
-                coyoteTime = 0.5f;
+                coyoteTime = 0.2f;
                 delayJump = false;
             }
             coyoteTime -= Time.fixedDeltaTime;  
         }else if(delayJump && !IsGrounded() &&coyoteTime<=0)    //Player did not reach ground within time
         {
-            coyoteTime = 0.5f;
+            coyoteTime = 0.2f;
             delayJump = false;
         }
         newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
@@ -147,15 +147,15 @@ public class PlayerController : MonoBehaviour
      
     }
     public bool IsGrounded()
-    {
-        RaycastHit2D hitGroundLeft = Physics2D.Raycast(transform.position + new Vector3(-0.2f, 0,0),
+    {       //raycast should be close to hit box
+        RaycastHit2D hitGroundLeft = Physics2D.Raycast(transform.position + new Vector3(-0.367f, 0,0),
             Vector2.down, rayLength, groundLayer);
-        RaycastHit2D hitGroundRight = Physics2D.Raycast(transform.position + new Vector3(0.2f, 0,0),
+        RaycastHit2D hitGroundRight = Physics2D.Raycast(transform.position + new Vector3(0.358f, 0,0),
             Vector2.down, rayLength, groundLayer);
-       
-        if (hitGroundLeft&& hitGroundRight)
+      
+
+        if (hitGroundLeft|| hitGroundRight)
         {
-         
             return true;
         }
         else
