@@ -43,6 +43,8 @@ public class PlayerController : MonoBehaviour
     {
         idle, walk, jump, dash
     }
+    private VisualState currentVisualState = VisualState.idle;
+    public UnityEvent<VisualState> onVisualStateChange;
 
     // Start is called before the first frame update
     void Start()
@@ -243,6 +245,57 @@ public class PlayerController : MonoBehaviour
         rigidbody.linearVelocity = newVelocity;
 
     }
+    private void StateUpdate()
+    {
+        bool isWalking = IsWalking();
+        bool isGrouded = IsGrounded();
+
+        //switch (currentVisualState)
+        //{
+        //    case VisualState.idle://Swtich cases goes in the values that currentVisualState currently holds.
+        //        //if charcter is in idle, do this. //and change the things if it ,matches the if statement
+        //        if (isWalking)
+        //        {
+        //            currentVisualState = VisualState.walk;
+        //            onVisualStateChange.Invoke(currentVisualState);
+        //        }
+        //        if (isGrouded)
+        //        {
+        //            currentVisualState = VisualState.jump;
+        //            onVisualStateChange.Invoke(currentVisualState);
+        //        }
+        //        break;
+        //    case VisualState.walk:
+        //        if (!isWalking)
+        //        {
+        //            currentVisualState = VisualState.idle;
+        //            onVisualStateChange.Invoke(currentVisualState);
+        //        }
+        //        if (!isGrouded)
+        //        {
+        //            currentVisualState = VisualState.jump;
+        //            onVisualStateChange.Invoke(currentVisualState);
+        //        }
+        //        break;
+        //    case VisualState.jump:
+        //        if (isGrouded)
+        //        {
+        //            if (isWalking)
+        //            {
+        //                currentVisualState = VisualState.walk;
+        //                onVisualStateChange.Invoke(currentVisualState);
+        //            }
+        //            else
+        //            {
+        //                currentVisualState = VisualState.idle;
+        //                onVisualStateChange.Invoke(currentVisualState);
+        //            }
+        //        }
+        //        break;
+
+        //}
+    }
+
     //This function provide feedback for the walking visual 
     public bool IsWalking()
     {
