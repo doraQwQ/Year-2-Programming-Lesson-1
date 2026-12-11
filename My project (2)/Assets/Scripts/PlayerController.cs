@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -33,6 +34,7 @@ public class PlayerController : MonoBehaviour
     public bool wrongState;
     public float jumpCount = 0f;
     private FacingDirection PreviousFacing=FacingDirection.right;
+    public GameObject DashTrail;
     public enum FacingDirection
     {
         left, right
@@ -81,7 +83,6 @@ public class PlayerController : MonoBehaviour
                 jumpCount = 2;
             }
         }
-      
         if (Keyboard.current.pKey.wasPressedThisFrame)
         {
             wrongState = !wrongState;
@@ -100,7 +101,7 @@ public class PlayerController : MonoBehaviour
             }else if(Keyboard.current.downArrowKey.isPressed || Keyboard.current.sKey.isPressed)
             {
                 dashFacing = 3;
-            }else      //default to left side
+            }else      //if player not pressing any input it defaults to left side
             {
                 dashFacing = 1;
             }
@@ -113,6 +114,7 @@ public class PlayerController : MonoBehaviour
     {
             MovementUpdate(playerInput);
     }
+    //This function changes the player x and y position
     private Vector2 WalkUpdate(Vector2 playerInput, Vector2 newVelocity)
     {
         if (wrongState) //flip the value of x and y 
@@ -126,7 +128,7 @@ public class PlayerController : MonoBehaviour
         {
             newVelocity.x += playerInput.x * accleration * Time.fixedDeltaTime;
         }
-        else        //deceleration
+        else                    //deceleration
         {
             newVelocity.x = Mathf.MoveTowards(newVelocity.x, 0f, deceleration * Time.fixedDeltaTime);
 
@@ -186,6 +188,8 @@ public class PlayerController : MonoBehaviour
         //newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
         return newVelocity;
     }
+
+    //This function handle the dash or other movenment like walking and jumping
     private void MovementUpdate(Vector2 playerInput)
     {   //collision can affect linear velocity
         Vector2 newVelocity=rigidbody.linearVelocity;   
@@ -197,10 +201,12 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
+                DashTrail.transform.position = new Vector3(10,0,0); //hiding trail somewhere
                 dashTimer = 0;
                 dashCooldownTimer = 2f;
                 dashCooldown = false;
                 dash = false;
+
             }
             dashTimer -= Time.fixedDeltaTime;
             if (dashTimer > 0)
@@ -208,10 +214,14 @@ public class PlayerController : MonoBehaviour
                 if (dashFacing == 1)      //Going Left 
                 {
                     newVelocity.x += -2 * accleration * Time.fixedDeltaTime;
+                    Vector3 newPos = transform.position;
+                    DashTrail.transform.position = newPos+ new Vector3 (1,-0.16f,0);
                 }
                 else if (dashFacing == 0)       //Going Right
                 {
                     newVelocity.x += 2 * accleration * Time.fixedDeltaTime;
+                    Vector3 newPos = transform.position;
+                    DashTrail.transform.position = newPos + new Vector3(1, -0.16f, 0);
                 }
                 else if (dashFacing == 2)        //Going upward
                 {
@@ -221,6 +231,7 @@ public class PlayerController : MonoBehaviour
                 {
                     newVelocity.y += -2 * accleration * Time.fixedDeltaTime;
                 }
+                
             }
         }
         else
@@ -232,7 +243,7 @@ public class PlayerController : MonoBehaviour
         rigidbody.linearVelocity = newVelocity;
 
     }
-
+    //This function provide feedback for the walking visual 
     public bool IsWalking()
     {
         if (Keyboard.current.rightArrowKey.isPressed|| Keyboard.current.leftArrowKey.isPressed
@@ -246,6 +257,7 @@ public class PlayerController : MonoBehaviour
         }
      
     }
+    //This function checks if player is on ground
     public bool IsGrounded()
     {       //raycast should be close to hit box
         RaycastHit2D hitGroundLeft = Physics2D.Raycast(transform.position + new Vector3(-0.367f, 0,0),
@@ -264,7 +276,7 @@ public class PlayerController : MonoBehaviour
         }   
         
     }
-
+    //This function chaning the direction player is facing
     public FacingDirection GetFacingDirection()
     {  
         //tried linear velocity, but fails.
