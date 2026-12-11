@@ -107,7 +107,6 @@ public class PlayerController : MonoBehaviour
             }else      //if player not pressing any input it defaults to left side
             {
                 dashFacing = 1;
-                
             }
             dashTimer = 0.5f;
             dashCooldown = true;
