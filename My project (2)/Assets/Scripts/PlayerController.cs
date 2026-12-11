@@ -4,6 +4,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Events;
+using UnityEngine.LightTransport;
 public class PlayerController : MonoBehaviour
 {
     public float gravity;
@@ -106,7 +107,9 @@ public class PlayerController : MonoBehaviour
             }else      //if player not pressing any input it defaults to left side
             {
                 dashFacing = 1;
+                
             }
+            dashTimer = 0.5f;
             dashCooldown = true;
             dash = true;
         }
@@ -182,11 +185,7 @@ public class PlayerController : MonoBehaviour
                 delayJump = false;
             }
         }
-        //else if (coyoteTime <= 0)    //Player did not reach ground within time
-        //{
-        //    coyoteTime = 0.1f;
-        //    delayJump = false;
-        //}
+   
         //newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
         return newVelocity;
     }
@@ -194,22 +193,20 @@ public class PlayerController : MonoBehaviour
     //This function handle the dash or other movenment like walking and jumping
     private void MovementUpdate(Vector2 playerInput)
     {   //collision can affect linear velocity
-        Vector2 newVelocity=rigidbody.linearVelocity;   
+        Vector2 newVelocity=rigidbody.linearVelocity;
+        if (dashCooldownTimer > 0)  //dash cooldown timer
+        {
+            dashCooldownTimer -= Time.fixedDeltaTime;
+        }
+        else
+        {
+            dashTimer = 0;
+            dashCooldownTimer = 2f;
+            dashCooldown = false;
+
+        }
         if (dash)   //player should get higher speed for 0.5s and lock screen facing and countdown
         {
-            if (dashCooldownTimer > 0)
-            {
-                dashCooldownTimer -= Time.fixedDeltaTime;
-            }
-            else
-            {
-                DashTrail.transform.position = new Vector3(10,0,0); //hiding trail somewhere
-                dashTimer = 0;
-                dashCooldownTimer = 2f;
-                dashCooldown = false;
-                dash = false;
-
-            }
             dashTimer -= Time.fixedDeltaTime;
             if (dashTimer > 0)
             {
@@ -217,13 +214,13 @@ public class PlayerController : MonoBehaviour
                 {
                     newVelocity.x += -2 * accleration * Time.fixedDeltaTime;
                     Vector3 newPos = transform.position;
-                    DashTrail.transform.position = newPos+ new Vector3 (1,-0.16f,0);
+                    DashTrail.transform.position = newPos + new Vector3(1, -0.16f, 0);
                 }
                 else if (dashFacing == 0)       //Going Right
                 {
                     newVelocity.x += 2 * accleration * Time.fixedDeltaTime;
                     Vector3 newPos = transform.position;
-                    DashTrail.transform.position = newPos + new Vector3(1, -0.16f, 0);
+                    DashTrail.transform.position = newPos - new Vector3(1, +0.16f, 0);
                 }
                 else if (dashFacing == 2)        //Going upward
                 {
@@ -233,15 +230,20 @@ public class PlayerController : MonoBehaviour
                 {
                     newVelocity.y += -2 * accleration * Time.fixedDeltaTime;
                 }
-                
+
             }
+            else
+            {
+                dashTimer = -1;
+                DashTrail.transform.position = new Vector3(10, 0, 0); //hiding trail somewhere
+                dash = false;
+            }
+
         }
         else
         {
             newVelocity = WalkUpdate(playerInput, newVelocity);
         }
-        xVelocity = newVelocity.x;
-        yVelocity = newVelocity.y;
         rigidbody.linearVelocity = newVelocity;
 
     }
