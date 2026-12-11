@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
-
+using UnityEngine.Events;
 public class PlayerController : MonoBehaviour
 {
     public float gravity;
@@ -250,50 +250,50 @@ public class PlayerController : MonoBehaviour
         bool isWalking = IsWalking();
         bool isGrouded = IsGrounded();
 
-        //switch (currentVisualState)
-        //{
-        //    case VisualState.idle://Swtich cases goes in the values that currentVisualState currently holds.
-        //        //if charcter is in idle, do this. //and change the things if it ,matches the if statement
-        //        if (isWalking)
-        //        {
-        //            currentVisualState = VisualState.walk;
-        //            onVisualStateChange.Invoke(currentVisualState);
-        //        }
-        //        if (isGrouded)
-        //        {
-        //            currentVisualState = VisualState.jump;
-        //            onVisualStateChange.Invoke(currentVisualState);
-        //        }
-        //        break;
-        //    case VisualState.walk:
-        //        if (!isWalking)
-        //        {
-        //            currentVisualState = VisualState.idle;
-        //            onVisualStateChange.Invoke(currentVisualState);
-        //        }
-        //        if (!isGrouded)
-        //        {
-        //            currentVisualState = VisualState.jump;
-        //            onVisualStateChange.Invoke(currentVisualState);
-        //        }
-        //        break;
-        //    case VisualState.jump:
-        //        if (isGrouded)
-        //        {
-        //            if (isWalking)
-        //            {
-        //                currentVisualState = VisualState.walk;
-        //                onVisualStateChange.Invoke(currentVisualState);
-        //            }
-        //            else
-        //            {
-        //                currentVisualState = VisualState.idle;
-        //                onVisualStateChange.Invoke(currentVisualState);
-        //            }
-        //        }
-        //        break;
+        switch (currentVisualState)
+        {
+            case VisualState.idle://Swtich cases goes in the values that currentVisualState currently holds.
+                //if charcter is in idle, do this. //and change the things if it ,matches the if statement
+                if (isWalking)
+                {
+                    currentVisualState = VisualState.walk;
+                    onVisualStateChange.Invoke(currentVisualState);
+                }
+                if (isGrouded)
+                {
+                    currentVisualState = VisualState.jump;
+                    onVisualStateChange.Invoke(currentVisualState);
+                }
+                break;
+            case VisualState.walk:
+                if (!isWalking)
+                {
+                    currentVisualState = VisualState.idle;
+                    onVisualStateChange.Invoke(currentVisualState);
+                }
+                if (!isGrouded)
+                {
+                    currentVisualState = VisualState.jump;
+                    onVisualStateChange.Invoke(currentVisualState);
+                }
+                break;
+            case VisualState.jump:
+                if (isGrouded)
+                {
+                    if (isWalking)
+                    {
+                        currentVisualState = VisualState.walk;
+                        onVisualStateChange.Invoke(currentVisualState);
+                    }
+                    else
+                    {
+                        currentVisualState = VisualState.idle;
+                        onVisualStateChange.Invoke(currentVisualState);
+                    }
+                }
+                break;
 
-        //}
+        }
     }
 
     //This function provide feedback for the walking visual 

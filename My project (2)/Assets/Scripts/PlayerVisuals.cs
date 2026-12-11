@@ -24,9 +24,25 @@ public class PlayerVisuals : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        animator = GetComponent<Animator>();
         VisualsUpdate();
     }
-
+    public void ChangeAnimation(PlayerController.VisualState newState)
+    {
+        Debug.Log("Changing animation: " + newState.ToString());
+        switch (newState)
+        {
+            case PlayerController.VisualState.idle:
+                animator.Play("Idle");
+                break;
+            case PlayerController.VisualState.walk:
+                animator.Play("Walking");
+                break;
+            case PlayerController.VisualState.jump:
+                animator.Play("Jumping");
+                break;
+        }
+    }
     //It is not recommended to make changes to the functionality of this code for the W10 journal.
     private void VisualsUpdate()
     {
